@@ -1,2 +1,2 @@
 # lakehouse-educacao-brasil
-akehouse de Infraestrutura Educacional Brasileira - IBGE SIDRA
+lakehouse de Infraestrutura Educacional Brasileira - IBGE SIDRA
