@@ -1,0 +1,48 @@
+bundle:
+  name: lakehouse-educacao-brasil
+
+resources:
+  jobs:
+    lakehouse_educacao_job:
+      name: Lakehouse Educação Brasil
+
+      max_concurrent_runs: 1
+
+      parameters:
+        - name: ano
+          default: "2024"
+
+      tasks:
+        - task_key: ingestao_landing
+          notebook_task:
+            notebook_path: ./notebooks/02_ingestao_landing.ipynb
+            base_parameters:
+              ano: "{{job.parameters.ano}}"
+
+        - task_key: processamento_bronze
+          depends_on:
+            - task_key: ingestao_landing
+          notebook_task:
+            notebook_path: ./notebooks/03_processamento_bronze.ipynb
+            base_parameters:
+              ano: "{{job.parameters.ano}}"
+
+        - task_key: processamento_silver
+          depends_on:
+            - task_key: processamento_bronze
+          notebook_task:
+            notebook_path: ./notebooks/04_processamento_silver.ipynb
+            base_parameters:
+              ano: "{{job.parameters.ano}}"
+              testar_idempotencia: "false"
+
+        - task_key: processamento_gold
+          depends_on:
+            - task_key: processamento_silver
+          notebook_task:
+            notebook_path: ./notebooks/05_processamento_gold.ipynb
+
+targets:
+  dev:
+    default: true
+    mode: development
